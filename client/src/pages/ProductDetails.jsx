@@ -7,17 +7,29 @@ function ProductDetails() {
   const [product, setProduct] = useState(null);
 
   useEffect(() => {
-    fetchProduct();
-  }, []);
+    let mounted = true;
+    const run = async () => {
+      try {
+        const res = await api.get(`/products/${id}`);
+        if (mounted) setProduct(res.data);
+    } catch {
+        // eslint-disable-next-line no-console
+        console.log("Failed to fetch product");
+      }
 
-  const fetchProduct = async () => {
-    try {
-      const res = await api.get(`/products/${id}`);
-      setProduct(res.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+
+
+    };
+
+    run();
+    return () => {
+      mounted = false;
+    };
+  }, [id]);
+
+
+
+
 
   const addToCart = async () => {
     try {
@@ -37,9 +49,10 @@ function ProductDetails() {
       );
 
       alert("Added to cart");
-    } catch (error) {
+    } catch {
       alert("Login required");
     }
+
   };
 
   if (!product) return <h2>Loading...</h2>;

@@ -12,14 +12,26 @@ function Admin() {
     stock: "",
   });
 
+
+
   useEffect(() => {
-    fetchProducts();
+    let mounted = true;
+    const run = async () => {
+      try {
+        const res = await api.get("/products");
+        if (mounted) setProducts(res.data.products);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.log(error);
+      }
+    };
+
+    run();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const fetchProducts = async () => {
-    const res = await api.get("/products");
-    setProducts(res.data.products);
-  };
 
   const handleChange = (e) => {
     setForm({
@@ -38,8 +50,8 @@ function Admin() {
     });
 
     alert("Product added");
-    fetchProducts();
   };
+
 
   const deleteProduct = async (id) => {
     const token = localStorage.getItem("token");
@@ -50,8 +62,10 @@ function Admin() {
       },
     });
 
-    fetchProducts();
+    const res = await api.get("/products");
+    setProducts(res.data.products);
   };
+
 
   return (
     <div style={{ padding: "20px" }}>

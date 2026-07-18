@@ -9,6 +9,7 @@ function Register() {
     name: "",
     email: "",
     password: "",
+    confirmPassword: "",
   });
 
   const handleChange = (e) => {
@@ -18,13 +19,39 @@ function Register() {
     });
   };
 
+  const [errors, setErrors] = useState({});
+
+  const validate = () => {
+    const next = {};
+    if (!formData.name.trim()) next.name = "Name is required";
+    if (!formData.email.trim()) next.email = "Email is required";
+    if (!formData.password) next.password = "Password is required";
+    if (formData.password && formData.password.length < 6)
+      next.password = "Password must be at least 6 characters";
+    if (formData.confirmPassword !== formData.password)
+      next.confirmPassword = "Passwords do not match";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    try {
-      await api.post("/auth/register", formData);
+    if (!validate()) return;
 
-      alert("Registration Successful");
+    try {
+      const payload = {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+      };
+
+      const res = await api.post("/auth/register", payload);
+      if (res.data?.message) {
+        alert(res.data.message);
+      } else {
+        alert("Registration Successful");
+      }
 
       navigate("/login");
     } catch (error) {
@@ -61,6 +88,23 @@ function Register() {
           placeholder="Password"
           onChange={handleChange}
         />
+        {errors.password && (
+          <div style={{ color: "red", marginTop: 4 }}>{errors.password}</div>
+        )}
+
+        <br /><br />
+
+        <input
+          type="password"
+          name="confirmPassword"
+          placeholder="Confirm Password"
+          onChange={handleChange}
+        />
+        {errors.confirmPassword && (
+          <div style={{ color: "red", marginTop: 4 }}>
+            {errors.confirmPassword}
+          </div>
+        )}
 
         <br /><br />
 

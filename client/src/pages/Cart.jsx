@@ -4,10 +4,6 @@ import api from "../services/api";
 function Cart() {
   const [cart, setCart] = useState(null);
 
-  useEffect(() => {
-    fetchCart();
-  }, []);
-
   const fetchCart = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -23,6 +19,33 @@ function Cart() {
       console.log(error);
     }
   };
+
+  useEffect(() => {
+    let mounted = true;
+    const run = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await api.get("/cart", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (mounted) setCart(res.data);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.log(error);
+      }
+    };
+
+    run();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+
+
+
 
   const removeFromCart = async (productId) => {
     try {

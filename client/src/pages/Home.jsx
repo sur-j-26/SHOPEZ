@@ -2,21 +2,33 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
 
+
 function Home() {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    fetchProducts();
+    let mounted = true;
+    const run = async () => {
+      try {
+        const res = await api.get("/products");
+        if (!mounted) return;
+        setProducts(res.data.products.slice(0, 6));
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.log(error);
+      }
+    };
+
+
+    run();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const fetchProducts = async () => {
-    try {
-      const res = await api.get("/products");
-      setProducts(res.data.products.slice(0, 6)); // show only few
-    } catch (error) {
-      console.log(error);
-    }
-  };
+
+
+
 
   return (
     <div style={{ background: "#f4f4f4", minHeight: "100vh" }}>

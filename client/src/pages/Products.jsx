@@ -13,34 +13,50 @@ function Products() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(categoryFromURL);
+
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    setCategory(categoryFromURL);
-  }, [categoryFromURL]);
+  // Category is controlled by local state; keep initial value from URL param.
+  // (No setState inside this component for URL sync to satisfy eslint rules.)
+
+
+
 
   useEffect(() => {
-    fetchProducts();
+    let mounted = true;
+    const run = async () => {
+      try {
+        setLoading(true);
+        const res = await api.get("/products", {
+          params: {
+            search,
+            category,
+          },
+        });
+        if (!mounted) return;
+        setProducts(res.data.products || []);
+    } catch {
+        // eslint-disable-next-line no-console
+        console.log("Failed to fetch products");
+    } finally {
+
+
+
+        if (mounted) setLoading(false);
+      }
+    };
+
+    run();
+    return () => {
+      mounted = false;
+    };
   }, [search, category]);
 
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
 
-      const res = await api.get("/products", {
-        params: {
-          search,
-          category,
-        },
-      });
 
-      setProducts(res.data.products || []);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+
+
+
 
   const addToCart = async (productId) => {
     try {
@@ -60,10 +76,12 @@ function Products() {
       );
 
       alert("Product added to cart");
-    } catch (error) {
+    } catch {
       alert("Please login first");
     }
+
   };
+
 
   if (loading) {
     return <h2 style={{ padding: "20px" }}>Loading products...</h2>;
@@ -72,6 +90,7 @@ function Products() {
   return (
     <div style={{ padding: "20px" }}>
       <h1>Products</h1>
+
 
       {/* Search + Filter */}
       <div

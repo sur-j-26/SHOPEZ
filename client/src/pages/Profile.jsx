@@ -9,26 +9,33 @@ function Profile() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchProfile();
+    let mounted = true;
+    const run = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await api.get("/auth/me", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (mounted) setUser(res.data);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.log(error);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    run();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const fetchProfile = async () => {
-    try {
-      const token = localStorage.getItem("token");
 
-      const res = await api.get("/auth/me", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
 
-      setUser(res.data);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+
 
   const logout = () => {
     localStorage.removeItem("token");

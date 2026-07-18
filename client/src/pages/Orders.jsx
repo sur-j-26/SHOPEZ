@@ -5,24 +5,32 @@ function Orders() {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    fetchOrders();
+
+    let mounted = true;
+    const run = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await api.get("/orders/my-orders", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (mounted) setOrders(res.data);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.log(error);
+      }
+    };
+
+    run();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const fetchOrders = async () => {
-    try {
-      const token = localStorage.getItem("token");
 
-      const res = await api.get("/orders/my-orders", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
 
-      setOrders(res.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+
 
   return (
     <div style={{ padding: "20px" }}>
